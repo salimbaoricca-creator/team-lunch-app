@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Lunch Orders ☕</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+            background: linear-gradient(135deg, #fef7ed 0%, #fed7aa 50%, #d2b48c 100%);
+            min-height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-amber-900 mb-2">☕ Team Lunch Orders 🥧</h1>
+            <p class="text-amber-800 italic">"Food is symbolic of love when words are inadequate."</p>
+        </div>
+
+        <!-- Menu Section -->
+        <div class="bg-white/90 rounded-xl shadow-lg border border-amber-300 p-6 mb-6">
+            <h2 class="text-2xl font-semibold text-amber-900 mb-4">📋 Menu</h2>
+            <div class="mb-4">
+                <input type="url" id="menuUrl" placeholder="Paste menu link here..." class="w-full px-4 py-3 border border-amber-400 rounded-lg focus:ring-2 focus:ring-amber-500">
+                <button onclick="setMenu()" class="mt-2 bg-amber-600 hover:bg-amber-700 text-white px-6 py-2 rounded-lg">Set Menu ☕</button>
+            </div>
+            <div id="menuDisplay" class="hidden">
+                <a id="menuLink" href="#" target="_blank" class="inline-block bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg">🔗 View Menu</a>
+            </div>
+        </div>
+
+        <!-- Order Form -->
+        <div class="bg-white/90 rounded-xl shadow-lg border border-amber-300 p-6 mb-6">
+            <div class="flex justify-between items-start mb-4">
+                <h2 class="text-2xl font-semibold text-amber-900">🥧 Place Your Order</h2>
+                <div class="text-sm text-amber-700 bg-amber-50 border border-amber-300 rounded-lg p-3 max-w-xs">
+                    <p class="font-medium">📝 Instructions:</p>
+                    <p>Fill out your order below - no Teams messages needed!</p>
+                    <p class="text-xs italic mt-1">💡 Tip: Copy-paste from menu for speed!</p>
+                </div>
+            </div>
+            
+            <form id="orderForm" class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <select id="customerName" required class="px-4 py-3 border border-amber-400 rounded-lg">
+                        <option value="">☕ Select your name</option>
+                        <option value="Allyson">Allyson</option>
+                        <option value="Johnna">Johnna</option>
+                        <option value="Keri">Keri</option>
+                        <option value="Mitch">Mitch</option>
+                        <option value="Jenny">Jenny</option>
+                        <option value="Liezel">Liezel</option>
+                        <option value="James">James</option>
+                        <option value="Vince">Vince</option>
+                        <option value="Anton">Anton</option>
+                        <option value="Bryan">Bryan</option>
+                        <option value="Jhona">Jhona</option>
+                        <option value="Van Grace">Van Grace</option>
+                        <option value="Owen">Owen</option>
+                        <option value="Brendan">Brendan</option>
+                        <option value="Reg">Reg</option>
+                        <option value="Thea">Thea</option>
+                        <option value="Ricca">Ricca</option>
+                        <option value="Cheska">Cheska</option>
+                        <option value="Darl">Darl</option>
+                    </select>
+                    <input type="text" id="allergies" placeholder="🚫 Any allergies?" class="px-4 py-3 border border-amber-400 rounded-lg">
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-4">
+                    <input type="text" id="meal" placeholder="🍽️ Meal" class="px-4 py-3 border border-amber-400 rounded-lg">
+                    <input type="text" id="drink" placeholder="☕ Drink" class="px-4 py-3 border border-amber-400 rounded-lg">
+                    <input type="text" id="extras" placeholder="🥧 Extras" class="px-4 py-3 border border-amber-400 rounded-lg">
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-4">
+                    <textarea id="notes" placeholder="💭 Special instructions (I won't let anyone go hungry!)" class="px-4 py-3 border border-amber-400 rounded-lg" rows="2"></textarea>
+                    <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-3 rounded-lg font-medium">Add My Order ☕</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="bg-white/90 rounded-xl shadow-lg border border-amber-300 p-6">
+            <div class="flex justify-between items-start mb-4">
+                <h2 class="text-2xl font-semibold text-amber-900">☕ Order Summary</h2>
+                <div class="text-sm text-amber-700 bg-amber-50 border border-amber-300 rounded-lg p-3 max-w-xs">
+                    <p class="font-medium">⏳ Note:</p>
+                    <p>Only Ricca submits the final group order!</p>
+                </div>
+            </div>
+            
+            <div id="orderSummary" class="space-y-3 mb-6">
+                <p class="text-amber-600 text-center py-8">No orders yet. Start ordering above! ☕</p>
+            </div>
+            
+            <div class="space-y-3">
+                <button onclick="exportOrders()" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 px-6 rounded-lg font-medium">📱 Export Team Orders ☕</button>
+                <button onclick="generateShareLink()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-medium">🔗 Generate Share Link ☕</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let orders = JSON.parse(localStorage.getItem('teamLunchOrders') || '[]');
+
+        function setMenu() {
+            const url = document.getElementById('menuUrl').value.trim();
+            if (!url) return alert('Please enter a menu URL');
+            if (!url.startsWith('https://')) return alert('Please use HTTPS URL');
+            
+            document.getElementById('menuLink').href = url;
+            document.getElementById('menuDisplay').classList.remove('hidden');
+        }
+
+        function saveOrders() {
+            localStorage.setItem('teamLunchOrders', JSON.stringify(orders));
+        }
+
+        function updateOrderSummary() {
+            const container = document.getElementById('orderSummary');
+            if (orders.length === 0) {
+                container.innerHTML = '<p class="text-amber-600 text-center py-8">No orders yet. Start ordering above! ☕</p>';
+                return;
+            }
+
+            let html = '';
+            orders.forEach(order => {
+                html += `
+                    <div class="bg-amber-50 border border-amber-300 rounded-lg p-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-semibold text-amber-900">☕ ${order.customerName}</h4>
+                                ${order.meal ? `<p class="text-amber-700">🍽️ ${order.meal}</p>` : ''}
+                                ${order.drink ? `<p class="text-amber-700">☕ ${order.drink}</p>` : ''}
+                                ${order.extras ? `<p class="text-amber-700">🥧 ${order.extras}</p>` : ''}
+                                ${order.allergies ? `<p class="text-red-600 font-medium">🚫 ${order.allergies}</p>` : ''}
+                                ${order.notes ? `<p class="text-amber-600 italic">💭 ${order.notes}</p>` : ''}
+                            </div>
+                            <button onclick="removeOrder(${order.id})" class="text-amber-600 hover:text-amber-800 text-xs">Remove</button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function removeOrder(id) {
+            orders = orders.filter(order => order.id !== id);
+            saveOrders();
+            updateOrderSummary();
+        }
+
+        function exportOrders() {
+            if (orders.length === 0) return alert('No orders to export! ☕');
+            
+            let text = '☕ TEAM LUNCH ORDERS 🥧\n================================\n\n';
+            orders.forEach(order => {
+                text += `☕ ${order.customerName}:\n`;
+                if (order.meal) text += `   🍽️ ${order.meal}\n`;
+                if (order.drink) text += `   ☕ ${order.drink}\n`;
+                if (order.extras) text += `   🥧 ${order.extras}\n`;
+                if (order.allergies) text += `   🚫 ALLERGIES: ${order.allergies}\n`;
+                if (order.notes) text += `   💭 ${order.notes}\n`;
+                text += '\n';
+            });
+            text += `Total: ${orders.length} orders ☕`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Orders copied to clipboard! ☕');
+            }).catch(() => {
+                alert('Orders ready:\n\n' + text);
+            });
+        }
+
+        function generateShareLink() {
+            const url = window.location.href.split('?')[0] + '?session=' + Date.now();
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Share link copied! Send to your team ☕');
+            }).catch(() => {
+                prompt('Share this link:', url);
+            });
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('customerName').value;
+            const meal = document.getElementById('meal').value.trim();
+            const drink = document.getElementById('drink').value.trim();
+            const extras = document.getElementById('extras').value.trim();
+            
+            if (!name) return alert('Please select your name! ☕');
+            if (!meal && !drink && !extras) return alert('Please add at least one item! 🥧');
+
+            const order = {
+                id: Date.now(),
+                customerName: name,
+                allergies: document.getElementById('allergies').value.trim(),
+                meal: meal,
+                drink: drink,
+                extras: extras,
+                notes: document.getElementById('notes').value.trim()
+            };
+
+            orders.push(order);
+            saveOrders();
+            updateOrderSummary();
+            this.reset();
+            alert(`Order added for ${name}! ☕`);
+        });
+
+        // Initialize
+        updateOrderSummary();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98b2fcf341ae62dc',t:'MTc1OTg5ODcxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
